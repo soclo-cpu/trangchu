@@ -2,46 +2,747 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Trang Chủ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050314">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Trang Chủ Vũ Trụ</title>
     <style>
+        :root {
+            --bg-dark: #050314;
+            --card-bg: rgba(20, 14, 48, 0.72);
+            --card-border: rgba(156, 120, 255, 0.35);
+            --neon-cyan: #00f0ff;
+            --neon-pink: #ff2e97;
+            --neon-purple: #a855f7;
+            --neon-gold: #ffd166;
+            --text-main: #f5f3ff;
+            --text-sub: #c4b5fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "HarmonyOS Sans SC", "HarmonyOS Sans", sans-serif;
+            overflow-x: hidden;
+        }
+
         body {
-            background-color: yellow;
-            color: red;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient(circle at 20% 15%, #2b1055 0%, transparent 45%),
+                        radial-gradient(circle at 80% 30%, #12003a 0%, transparent 50%),
+                        radial-gradient(circle at 50% 85%, #0b2545 0%, transparent 55%),
+                        var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-top: max(16px, env(safe-area-inset-top));
+            padding-bottom: max(28px, env(safe-area-inset-bottom));
+            padding-left: max(14px, env(safe-area-inset-left));
+            padding-right: max(14px, env(safe-area-inset-right));
         }
-         a {
-            color: red;
+
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nebula-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.35;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 280px;
+            height: 280px;
+            background: var(--neon-pink);
+            top: -80px;
+            right: -60px;
+        }
+        .orb-2 {
+            width: 320px;
+            height: 320px;
+            background: var(--neon-cyan);
+            bottom: -100px;
+            left: -80px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 18px 10px 14px;
+        }
+
+        h1 {
+            font-size: clamp(1.9rem, 6vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-pink), var(--neon-gold));
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 28px rgba(168, 85, 247, 0.45);
+            animation: shine 6s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 250% center; }
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+            color: var(--text-sub);
+            font-style: italic;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 14px auto 22px;
+            max-width: 820px;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            font-size: 16px; /* Prevents iOS auto-zoom */
+            color: #fff;
+            background: rgba(18, 12, 42, 0.8);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 999px;
+            outline: none;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .search-input::placeholder {
+            color: rgba(196, 181, 253, 0.65);
+        }
+
+        .search-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            justify-content: flex-start;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        @media (min-width: 600px) {
+            .filters {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        .filter-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: rgba(25, 16, 58, 0.78);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            color: #050314;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            border-color: transparent;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+        }
+
+        .section-title {
+            font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .section-badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(168, 85, 247, 0.25);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            color: var(--neon-gold);
+            font-weight: 600;
+        }
+
+        .section.games-section .section-title {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+        }
+
+        /* Responsive Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        /* Portrait very small phones */
+        @media (max-width: 360px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Landscape phones (Android / iOS / HarmonyOS) */
+        @media (orientation: landscape) and (max-height: 560px) {
+            header {
+                padding: 8px 10px 6px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .subtitle {
+                font-size: 0.85rem;
+                margin-top: 2px;
+            }
+            .controls {
+                flex-direction: row;
+                align-items: center;
+                margin: 10px auto 14px;
+                max-width: 100%;
+            }
+            .search-wrap {
+                flex: 0 0 38%;
+            }
+            .filters {
+                flex: 1;
+                justify-content: flex-start;
+                flex-wrap: nowrap;
+            }
+            .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 10px;
+            }
+        }
+
+        /* Large landscape phones & tablets */
+        @media (min-width: 720px) {
+            .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 18px;
+            }
+        }
+
+        /* Cards */
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 92px;
+            padding: 14px;
             text-decoration: none;
+            color: var(--text-main);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            touch-action: manipulation;
         }
-        <link rel="stylesheet" href="style.css">
+
+        .card:active {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .card:hover {
+                transform: translateY(-4px);
+                border-color: var(--neon-cyan);
+                box-shadow: 0 10px 26px rgba(0, 240, 255, 0.25);
+            }
+        }
+
+        .card.game-card {
+            border-color: rgba(0, 240, 255, 0.45);
+            background: linear-gradient(145deg, rgba(16, 30, 68, 0.8), rgba(40, 12, 68, 0.78));
+        }
+
+        .card.ktm-card {
+            border-color: rgba(255, 209, 102, 0.45);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .card-icon {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .card-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-sub);
+        }
+
+        .game-card .card-tag {
+            background: rgba(0, 240, 255, 0.18);
+            color: var(--neon-cyan);
+        }
+
+        .ktm-card .card-tag {
+            background: rgba(255, 209, 102, 0.18);
+            color: var(--neon-gold);
+        }
+
+        .card-title {
+            font-size: clamp(0.92rem, 2.5vw, 1.04rem);
+            font-weight: 700;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .card-arrow {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--neon-pink);
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-sub);
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.82rem;
+            color: rgba(196, 181, 253, 0.65);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 <body>
-    <h1>Trang Chủ </h1>
-    <p>Nó Thật Là Nhạt Nhẽo.</p>
-    <p><a href="https://soclo-cpu.github.io/dichvuu/">Dịch Vụ.</a></p>
-    <p><a href="https://soclo-cpu.github.io/thongtin/">Thông Tin.</a></p>
-    <p><a href="https://soclo-cpu.github.io/web-Phat/">Trang Chính.</a></p>
-    <p><a href="https://soclo-cpu.github.io/TRANGCHUHIHI/">Bệnh Tật.</a></p>
-    <p><a href="https://soclo-cpu.github.io/QuySuc/">Quý Lọ.</a></p>
-   <p><a href="https://soclo-cpu.github.io/Trang/home.html">Home.</a></p>
-    <p><a href="https://soclo-cpu.github.io/yeunhiulamchonhungsochikdey/Home1.html">Home1.</a></p>
-    <p><a href="https://soclo-cpu.github.io/cungmuntotinhlamchonhungkholam/Home02.html">Home2.</a></p>
-    <p><a href="https://soclo-cpu.github.io/bungchimLeVanQuy/Home03.html">Home3.</a></p>
-    <p><a href="https://soclo-cpu.github.io/yametekudasai/Home4.html">Home4.</a></p>
-    <p><a href="https://soclo-cpu.github.io/week/Home5.html">Home5.</a></p>
-        <p><a href="https://soclo-cpu.github.io/soclotapthe/Home6.html">Home6.</a></p>
-    <p><a href="https://soclo-cpu.github.io/chutichseg/Home7.html">Home7.</a></p>
-    <p><a href="https://soclo-cpu.github.io/baitap/Home8.html">Home8.</a></p>
-    <p><a href="https://soclo-cpu.github.io/web_ktm/home.html">KTM Làm Thử.</a></p>
-     <p><a href="https://soclo-cpu.github.io/WEB_KTM./Home.html">KTM Chính Thức.</a></p>
-    <p><a href="https://soclo-cpu.github.io/game/">Game Học Thêm Ngữ Văn.</a></p>
-        <p><a href="https://soclo-cpu.github.io/gametatbiendong/">Game Tats Biển Đông.</a></p>
-        <p><a href="https://soclo-cpu.github.io/gamehenho/">Game Hẹn Hò.</a></p>
-    <p><a href="https://soclo-cpu.github.io/huyetkiem/">Game Kiếm Hiệp Nguyễn.</a></p>
-            <p><a href="https://soclo-cpu.github.io/gamekinhididemo/">Game Kinh Dị Demo.</a></p>
-       <p><a href="https://soclo-cpu.github.io/gamekinhdi/">Game Kinh Dị Chính Thức.</a></p>
-    <p><a href="https://soclo-cpu.github.io/phuhuynhchaua/">Game Phụ Huynh Việt Nam.</a></p>
-            <p><a href="https://soclo-cpu.github.io/duaxedihocthemnguvan/">Game Đua Xe Ngữ Văn.</a></p>
-     <p><a href="https://soclo-cpu.github.io/dovui/?fbclid=IwY2xjawVotgJleHRuA2FlbQIxMABwZG9mBWJyaWQRMXI4WFdldFZaSHhSZTJCMmhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfpHhIr1pkLIxS-Mw60gq6RTfwl0mdat_vKdkMfw__gV09RZ5nCUZzyuUThCU_aem_5ryhh_xVIj0PLAf_nwXUoA">Đố Vui Ngữ Văn.</a></p>
-    </body>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div class="nebula-orb orb-1" aria-hidden="true"></div>
+    <div class="nebula-orb orb-2" aria-hidden="true"></div>
+
+    <div class="container">
+        <header>
+            <h1>Trang Chủ</h1>
+            <p class="subtitle">Nó Thật Là Nhạt Nhẽo.</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input
+                    id="searchInput"
+                    class="search-input"
+                    type="search"
+                    placeholder="Tìm game, trang, KTM..."
+                    autocomplete="off"
+                >
+            </div>
+            <div class="filters" role="tablist" aria-label="Bộ lọc danh mục">
+                <button class="filter-btn active" data-filter="all" type="button">Tất cả (25)</button>
+                <button class="filter-btn" data-filter="game" type="button">🎮 Trò Chơi (9)</button>
+                <button class="filter-btn" data-filter="ktm" type="button">🚀 Dự Án KTM (2)</button>
+                <button class="filter-btn" data-filter="home" type="button">🏠 Các Trang Home (9)</button>
+                <button class="filter-btn" data-filter="main" type="button">✨ Trang Chính &amp; Khác (5)</button>
+            </div>
+        </div>
+
+        <main id="content">
+            <!-- KHU VỰC TRÒ CHƠI Ở ĐẦU TIÊN -->
+            <section class="section games-section" data-section="game">
+                <div class="section-header">
+                    <h2 class="section-title">🎮 Khu Vực Trò Chơi</h2>
+                    <span class="section-badge" data-count="game">9 liên kết</span>
+                </div>
+                <div class="grid">
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/game/">
+                        <div class="card-top"><span class="card-icon">📚</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Học Thêm Ngữ Văn.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/gametatbiendong/">
+                        <div class="card-top"><span class="card-icon">🌊</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Tats Biển Đông.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/gamehenho/">
+                        <div class="card-top"><span class="card-icon">💖</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Hẹn Hò.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/huyetkiem/">
+                        <div class="card-top"><span class="card-icon">⚔️</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Kiếm Hiệp Nguyễn.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/gamekinhididemo/">
+                        <div class="card-top"><span class="card-icon">👻</span><span class="card-tag">Demo</span></div>
+                        <div class="card-title">Game Kinh Dị Demo.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/gamekinhdi/">
+                        <div class="card-top"><span class="card-icon">🩸</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Kinh Dị Chính Thức.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/phuhuynhchaua/">
+                        <div class="card-top"><span class="card-icon">🩴</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Phụ Huynh Việt Nam.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/duaxedihocthemnguvan/">
+                        <div class="card-top"><span class="card-icon">🏎️</span><span class="card-tag">Game</span></div>
+                        <div class="card-title">Game Đua Xe Ngữ Văn.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                    <a class="card game-card" data-category="game" href="https://soclo-cpu.github.io/dovui/?fbclid=IwY2xjawVotgJleHRuA2FlbQIxMABwZG9mBWJyaWQRMXI4WFdldFZaSHhSZTJCMmhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfpHhIr1pkLIxS-Mw60gq6RTfwl0mdat_vKdkMfw__gV09RZ5nCUZzyuUThCU_aem_5ryhh_xVIj0PLAf_nwXUoA">
+                        <div class="card-top"><span class="card-icon">🧩</span><span class="card-tag">Quiz</span></div>
+                        <div class="card-title">Đố Vui Ngữ Văn.</div>
+                        <div class="card-arrow">Vào chơi →</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- DỰ ÁN KTM -->
+            <section class="section" data-section="ktm">
+                <div class="section-header">
+                    <h2 class="section-title">🚀 Dự Án KTM</h2>
+                    <span class="section-badge" data-count="ktm">2 liên kết</span>
+                </div>
+                <div class="grid">
+                    <a class="card ktm-card" data-category="ktm" href="https://soclo-cpu.github.io/web_ktm/home.html">
+                        <div class="card-top"><span class="card-icon">🧪</span><span class="card-tag">KTM</span></div>
+                        <div class="card-title">KTM Làm Thử.</div>
+                        <div class="card-arrow">Truy cập →</div>
+                    </a>
+                    <a class="card ktm-card" data-category="ktm" href="https://soclo-cpu.github.io/WEB_KTM./Home.html">
+                        <div class="card-top"><span class="card-icon">⭐</span><span class="card-tag">KTM</span></div>
+                        <div class="card-title">KTM Chính Thức.</div>
+                        <div class="card-arrow">Truy cập →</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- CÁC TRANG HOME -->
+            <section class="section" data-section="home">
+                <div class="section-header">
+                    <h2 class="section-title">🏠 Các Trang Home</h2>
+                    <span class="section-badge" data-count="home">9 liên kết</span>
+                </div>
+                <div class="grid">
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/Trang/home.html">
+                        <div class="card-top"><span class="card-icon">🌌</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/yeunhiulamchonhungsochikdey/Home1.html">
+                        <div class="card-top"><span class="card-icon">🪐</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home1.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/cungmuntotinhlamchonhungkholam/Home02.html">
+                        <div class="card-top"><span class="card-icon">☄️</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home2.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/bungchimLeVanQuy/Home03.html">
+                        <div class="card-top"><span class="card-icon">🌠</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home3.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/yametekudasai/Home4.html">
+                        <div class="card-top"><span class="card-icon">🛸</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home4.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/week/Home5.html">
+                        <div class="card-top"><span class="card-icon">🌙</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home5.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/soclotapthe/Home6.html">
+                        <div class="card-top"><span class="card-icon">🌟</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home6.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/chutichseg/Home7.html">
+                        <div class="card-top"><span class="card-icon">💫</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home7.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="home" href="https://soclo-cpu.github.io/baitap/Home8.html">
+                        <div class="card-top"><span class="card-icon">🛰️</span><span class="card-tag">Home</span></div>
+                        <div class="card-title">Home8.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- TRANG CHÍNH & KHÁC -->
+            <section class="section" data-section="main">
+                <div class="section-header">
+                    <h2 class="section-title">✨ Trang Chính &amp; Khác</h2>
+                    <span class="section-badge" data-count="main">5 liên kết</span>
+                </div>
+                <div class="grid">
+                    <a class="card" data-category="main" href="https://soclo-cpu.github.io/dichvuu/">
+                        <div class="card-top"><span class="card-icon">🛠️</span><span class="card-tag">Khác</span></div>
+                        <div class="card-title">Dịch Vụ.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="main" href="https://soclo-cpu.github.io/thongtin/">
+                        <div class="card-top"><span class="card-icon">ℹ️</span><span class="card-tag">Khác</span></div>
+                        <div class="card-title">Thông Tin.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="main" href="https://soclo-cpu.github.io/web-Phat/">
+                        <div class="card-top"><span class="card-icon">👑</span><span class="card-tag">Chính</span></div>
+                        <div class="card-title">Trang Chính.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="main" href="https://soclo-cpu.github.io/TRANGCHUHIHI/">
+                        <div class="card-top"><span class="card-icon">🌀</span><span class="card-tag">Khác</span></div>
+                        <div class="card-title">Bệnh Tật.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                    <a class="card" data-category="main" href="https://soclo-cpu.github.io/QuySuc/">
+                        <div class="card-top"><span class="card-icon">🔮</span><span class="card-tag">Khác</span></div>
+                        <div class="card-title">Quý Lọ.</div>
+                        <div class="card-arrow">Mở trang →</div>
+                    </a>
+                </div>
+            </section>
+
+            <div id="emptyState" class="empty-state">
+                Không tìm thấy liên kết nào khớp với từ khóa của bạn.
+            </div>
+        </main>
+
+        <footer>
+            Cổng Không Gian Vũ Trụ • Tối ưu cho Android, iOS &amp; HarmonyOS
+        </footer>
+    </div>
+
+    <script>
+        // Tìm kiếm & Bộ lọc danh mục
+        (function () {
+            var searchInput = document.getElementById('searchInput');
+            var filterBtns = document.querySelectorAll('.filter-btn');
+            var sections = document.querySelectorAll('.section');
+            var cards = document.querySelectorAll('.card');
+            var emptyState = document.getElementById('emptyState');
+            var activeFilter = 'all';
+
+            function applyFilters() {
+                var query = (searchInput.value || '').trim().toLowerCase();
+                var totalVisible = 0;
+
+                sections.forEach(function (sec) {
+                    var cat = sec.getAttribute('data-section');
+                    var secCards = sec.querySelectorAll('.card');
+                    var secVisible = 0;
+
+                    secCards.forEach(function (card) {
+                        var title = card.querySelector('.card-title').textContent.toLowerCase();
+                        var matchesFilter = (activeFilter === 'all' || activeFilter === cat);
+                        var matchesSearch = (!query || title.indexOf(query) !== -1);
+                        if (matchesFilter && matchesSearch) {
+                            card.style.display = 'flex';
+                            secVisible++;
+                            totalVisible++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    var badge = sec.querySelector('[data-count]');
+                    if (badge) {
+                        badge.textContent = secVisible + ' liên kết';
+                    }
+
+                    sec.style.display = secVisible > 0 ? 'block' : 'none';
+                });
+
+                emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    filterBtns.forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    activeFilter = btn.getAttribute('data-filter');
+                    applyFilters();
+                });
+            });
+        })();
+
+        // Nền sao vũ trụ nhẹ & mượt cho mọi thiết bị di động
+        (function () {
+            var canvas = document.getElementById('starfield');
+            if (!canvas || !canvas.getContext) return;
+            var ctx = canvas.getContext('2d');
+            var width = 0;
+            var height = 0;
+            var stars = [];
+            var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                var count = Math.min(140, Math.floor((width * height) / 9000));
+                stars = [];
+                for (var i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 1.6 + 0.4,
+                        a: Math.random() * 0.8 + 0.2,
+                        da: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (var i = 0; i < stars.length; i++) {
+                    var s = stars[i];
+                    if (!reducedMotion) {
+                        s.a += s.da;
+                        if (s.a <= 0.15 || s.a >= 1) s.da *= -1;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + s.a.toFixed(2) + ')';
+                    ctx.fill();
+                }
+                if (!reducedMotion) {
+                    requestAnimationFrame(draw);
+                }
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('orientationchange', function () {
+                setTimeout(resize, 150);
+            });
+
+            resize();
+            draw();
+        })();
+    </script>
+</body>
 </html>
